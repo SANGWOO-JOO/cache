@@ -1,0 +1,61 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: cache-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=cache_db
+      - MYSQL_USER=itcms
+      - MYSQL_PASSWORD=itcms
+      - MYSQL_ROOT_PASSWORD=root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cache-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: cache-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - cache-network
+
+  app:
+    image: cache-app:latest
+    container_name: cache-app
+    restart: unless-stopped
+    ports:
+      - "8081:8085"
+    environment:
+      - DB_HOST_URL=jdbc:mysql://mysql:3306/cache_db
+      - DB_USER=itcms
+      - DB_PASSWORD=itcms
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - cache-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  cache-network:
+    driver: bridge
