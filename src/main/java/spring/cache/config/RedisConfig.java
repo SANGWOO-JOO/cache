@@ -35,9 +35,9 @@ public class RedisConfig {
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
-        
+
         GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer(redisObjectMapper());
-        
+
         template.setKeySerializer(new StringRedisSerializer());
         template.setValueSerializer(serializer);
         template.setHashKeySerializer(new StringRedisSerializer());
@@ -46,7 +46,6 @@ public class RedisConfig {
         return template;
     }
 
-    // 🚨 CacheManager에서만 사용할 별도의 ObjectMapper를 여기서 생성 및 설정합니다.
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         // 캐시 전용 ObjectMapper를 새로 생성
